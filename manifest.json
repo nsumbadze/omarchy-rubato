@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.nsumbadze.rubato",
   "name": "Rubato",
-  "version": "1.0.0-rc.4",
+  "version": "1.0.0-rc.5",
   "author": "nsumbadze",
   "description": "Adaptive media controls and session switching for Omarchy",
   "license": "MIT",
