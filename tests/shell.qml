@@ -671,6 +671,7 @@ ShellRoot {
     for (const page of ["appearance", "bar", "playback", "priority", "interruption", "privacy", "shortcuts", "history", ""]) panel.settingsPage.page = page
     const settings = panel.settingsPage
     settings.page = "bar"
+    check(settings.sections()[0].rows[0][2].includes("disc"), "the disc is offered as a size")
     service.update("bar", "compactBar", true)
     check(settings.read("mode", "bar") === "compact", "old compact switch shows as a size")
     settings.change("mode", "full", "bar")

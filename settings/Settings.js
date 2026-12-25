@@ -9,7 +9,7 @@ function list(value) {
 }
 function geometry(raw) {
   return {
-    mode: choice(raw?.mode, ["adaptive", "icon", "title", "compact", "artwork", "full"]),
+    mode: choice(raw?.mode, ["adaptive", "icon", "disc", "title", "compact", "artwork", "full"]),
     maxWidth: bounded(raw?.maxWidth, 260, 32, 480)
   }
 }

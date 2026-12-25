@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import qs.Ui as Ui
@@ -24,16 +25,21 @@ Ui.BarWidget {
   readonly property int budget: Math.min(Style.space(Math.max(32, Math.min(480, Number(geometry.maxWidth) || 260))),
     Math.floor((window?.screen?.width || 1920) / 7))
   readonly property string mode: Model.mode(prefs.compactBar && geometry.mode !== "icon" ? "compact" : geometry.mode, budget / Style.space(100) * 100, vertical)
+  readonly property bool disc: mode === "disc"
   // Without a title to click, or with a play button beside it, a plain click
-  // opens the panel. The other button always does the opposite.
+  // opens the panel. The disc carries the equalizer mark rather than a control,
+  // so it reads like the icon here. The other button always does the opposite.
   readonly property bool clickOpens: prefs.primaryAction === "panel"
-    || (prefs.primaryAction !== "playPause" && (mode === "icon" || mode === "compact"))
+    || (prefs.primaryAction !== "playPause" && (mode === "icon" || mode === "compact" || disc))
   readonly property bool full: mode === "full"
   readonly property string preset: mediaService?.prefs.appearance.preset ?? "fusion"
   Rubato.Tokens { id: tokens; service: root.mediaService; followSystem: true; barInk: root.bar?.barForeground ?? "transparent" }
+  // The cover the layout shows: the turning disc, or the small tile.
+  readonly property var cover: root.disc ? discCover.item : barCover
   readonly property color accent: tokens.accent
   readonly property bool opened: !!mediaService && mediaService.panelOwner === root
-  readonly property alias coverItem: barCover
+  readonly property var coverItem: cover
+  readonly property alias markItem: discMark
   readonly property alias labelItem: label
   readonly property alias playItem: transport.playItem
   readonly property alias panel: popup.item
@@ -69,7 +75,7 @@ Ui.BarWidget {
   Component.onDestruction: registered?.unregister(root)
   visible: requestingSettings || (opened && !!panel?.loadedContent?.configuring)
     || (!!session && (session.playing || prefs.showPaused !== false))
-  implicitWidth: !visible ? 0 : mode === "icon" ? barSize : budget
+  implicitWidth: !visible ? 0 : mode === "icon" || disc ? barSize : budget
   implicitHeight: visible ? barSize : 0
   Behavior on implicitWidth {
     enabled: tokens.motion && root.visible && !root.vertical && root.implicitWidth < root.budget
@@ -143,7 +149,7 @@ Ui.BarWidget {
       accent: tokens.accent
       motion: tokens.motion
       anchors.verticalCenter: parent.verticalCenter
-      visible: root.mode !== "icon" && root.mode !== "title" && root.budget >= Style.space(115)
+      visible: !root.disc && root.mode !== "icon" && root.mode !== "title" && root.budget >= Style.space(115)
       width: Math.min(root.barSize,Style.space(19))
       height: width
       radius: tokens.corner(3)
@@ -161,9 +167,67 @@ Ui.BarWidget {
       width: Style.space(16)
       height: width
     }
+    // The disc exists only in its own layout: the animation is never created
+    // for the wide sizes, so nothing turns behind a hidden cover.
+    Item {
+      anchors.verticalCenter: parent.verticalCenter
+      visible: root.disc
+      width: Math.min(root.barSize,Style.space(21))
+      height: width
+      Loader {
+        id: discCover
+        anchors.fill: parent
+        active: root.disc
+        sourceComponent: Rubato.Cover {
+          circle: true
+          artwork: root.mediaService?.artwork ?? null
+          accent: tokens.accent
+          motion: tokens.motion
+          // A full turn every 12 seconds: reads as playing without distracting.
+          // Paused mid-turn, a record waits there instead of snapping upright.
+          // Without a cover the tile draws its own mark and only that turns.
+          // The turn goes to the artwork, not to the tile, so the circle's
+          // antialiased rim is drawn once instead of being resampled per frame.
+          RotationAnimation on angle {
+            running: true
+            paused: !(root.visible && tokens.motion && (root.session?.playing ?? false))
+            from: 0
+            to: 360
+            duration: 12000
+            loops: Animation.Infinite
+            easing.type: Easing.Linear
+            direction: RotationAnimation.Clockwise
+          }
+        }
+      }
+      // The mark rides the record: it follows the cover's own angle instead of
+      // running a second animation that could drift out of step. It is drawn
+      // smaller and translucent so the artwork still reads through it, with a
+      // soft shadow for a pale cover. With no cover the placeholder tile
+      // already draws its own wave, so this one would double it.
+      Rubato.Glyph {
+        id: discMark
+        anchors.centerIn: parent
+        visible: discCover.item?.ready ?? false
+        width: parent.width * 0.53
+        height: width
+        rotation: discCover.item?.angle ?? 0
+        opacity: 0.8
+        name: "wave"
+        weight: 3
+        ink: "white"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+          shadowEnabled: true
+          shadowColor: Qt.alpha("black",0.85)
+          shadowBlur: 0.6
+          shadowVerticalOffset: 0
+        }
+      }
+    }
     Rubato.Label {
       id: label
-      visible: root.mode !== "icon"
+      visible: root.mode !== "icon" && !root.disc
       anchors.verticalCenter: parent.verticalCenter
       width: Math.max(0,Math.min(implicitWidth,root.budget-
         (barCover.visible ? barCover.width+parent.spacing : 0)-(transport.visible ? transport.width+parent.spacing : 0)-
@@ -180,7 +244,7 @@ Ui.BarWidget {
     Rubato.Glyph {
       id: pin
       anchors.verticalCenter: parent.verticalCenter
-      visible: !!root.mediaService?.selection.pinned && root.mode !== "icon"
+      visible: !!root.mediaService?.selection.pinned && root.mode !== "icon" && !root.disc
       name: "pin"
       ink: tokens.accent
       width: Style.space(13)

@@ -81,7 +81,8 @@
   "clearText": "Delete all listening history, including the private file? This can’t be undone.",
   "deleteAppText": "Delete all %1 listening history? This can’t be undone.",
   "clearCoversText": "Delete every cached cover? Rubato can load them again later.",
-  "mouseHint": "Automatic opens the panel from an icon or compact title, and plays or pauses otherwise. Right-click does the opposite.",
-  "size_adaptive": "Fit the display", "size_icon": "Icon only", "size_title": "Title only", "size_compact": "Title and play button",
+  "mouseHint": "Automatic opens the panel from an icon, a cover-only disc or a compact title, and plays or pauses otherwise. Right-click does the opposite.",
+  "size_adaptive": "Fit the display", "size_icon": "Icon only", "size_disc": "Cover only (animated)",
+  "size_title": "Title only", "size_compact": "Title and play button",
   "size_artwork": "Cover and title", "size_full": "Cover and controls"
 }

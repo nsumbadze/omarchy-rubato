@@ -72,6 +72,8 @@ function clock(seconds) {
 
 // Width is the conservative screen budget in logical, unscaled theme units.
 function mode(requested, width, vertical) {
+  // The disc is the widget's whole width, so no budget applies to it.
+  if (requested === "disc") return "disc"
   if (vertical || width < 88 || requested === "icon") return "icon"
   if (requested === "title") return "title"
   if (width < 150 || requested === "compact") return "compact"

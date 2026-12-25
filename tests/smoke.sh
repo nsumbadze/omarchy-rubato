@@ -77,7 +77,10 @@ fi
 RUBATO_CAPTURE=${2:-}
 if [[ ${1:-} == --host ]]; then
   export HOME="$work/home" XDG_CONFIG_HOME="$work/home/.config"
-  mkdir -p "$XDG_CONFIG_HOME"
+  mkdir -p "$XDG_CONFIG_HOME" "$HOME/Music"
+  # The disc layout turns only a decoded cover, so the fixture needs a real
+  # local image. Any PNG will do: the helper rewrites it to a thumbnail.
+  cp tests/cover.png "$HOME/Music/album.png"
   cp tests/host.qml "$work/config/shell.qml"
 fi
 if [[ ${1:-} == --panel || ${1:-} == --host ]]; then

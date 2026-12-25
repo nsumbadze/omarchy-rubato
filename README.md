@@ -62,10 +62,10 @@ No Spotify credentials, browser extension or playerctl daemon required.
 
 ## Use
 
-**Click the cover in the bar** to open Rubato. With the icon or the
-title-and-play-button size, click anywhere outside the play button. The bar
-hides when there are no eligible players. You can still open settings with
-`omarchy-shell rubato settings`.
+**Click the cover in the bar** to open Rubato. With the icon, the turning
+cover or the title-and-play-button size, click anywhere outside the play
+button. The bar hides when there are no eligible players. You can still open
+settings with `omarchy-shell rubato settings`.
 
 | Gesture | Action |
 | --- | --- |
@@ -143,10 +143,13 @@ Open **…** and pick a page. Changes apply immediately.
 
 - **Appearance.** Choose a style, theme and colors, and how Fusion shows
   covers. Light and Dark affect the panel alone. The bar always matches Omarchy.
-- **Bar.** Choose what the bar shows and what the mouse does. **Title only**
-  hides the cover and buttons, and **Title opacity** softens the text. One display
-  can have its own layout. The widget never takes more than a seventh of
-  the display, and vertical bars use an icon.
+- **Bar.** Choose what the bar shows and what the mouse does. **Cover only**
+  turns the artwork in place, like a record, stops it while paused or when
+  animations are off, and keeps the equalizer mark over a loaded cover. With no
+  cover it turns the mark on a plain equalizer tile. **Title only** hides
+  the cover and buttons, and **Title opacity** softens the text. One display can
+  have its own layout. The widget never takes more than a seventh of the
+  display, and vertical bars use an icon unless you choose **Cover only**.
 - **Playback.** Follow new playback or stay on your choice, set the seek
   step and show or hide the mixer.
 - **Session priority.** Give a player priority or exclude an application.

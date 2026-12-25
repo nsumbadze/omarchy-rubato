@@ -88,7 +88,7 @@ Column {
     switch (page) {
       case "appearance": return [{title: "", rows: [["appearance","artworkAccent"], ["appearance","motion"]]}]
       case "bar": return [
-        {title: t("layout"), rows: [["bar","mode",["adaptive","icon","title","compact","artwork","full"]],
+        {title: t("layout"), rows: [["bar","mode",["adaptive","icon","disc","title","compact","artwork","full"]],
           ["bar","maxWidth",widths]].concat(screenName ? [["bar","screen"]] : [], [["bar","textOpacity",[100,85,70,55,40]], ["bar","showPaused"]])},
         {title: t("mouse"), note: t("mouseHint"), rows: [["bar","primaryAction",["auto","playPause","panel"]], ["bar","middleAction",["mute","next"]],
           ["bar","wheelAction",["track","volume","none"]]]}]
@@ -136,7 +136,7 @@ Column {
   // A setting that has no effect yet stays visible, but cannot be changed.
   function applies(key) {
     if (key === "artworkAccent") return prefs.appearance.colorMode === "theme"
-    if (key === "maxWidth" || key === "textOpacity") return read("mode","bar") !== "icon"
+    if (key === "maxWidth" || key === "textOpacity") return !["icon","disc"].includes(read("mode","bar"))
     if (key === "browserTrigger") return prefs.interruption.mode !== "disabled"
     if (key === "resumeDelayMs") return prefs.interruption.mode === "resume"
     return true
