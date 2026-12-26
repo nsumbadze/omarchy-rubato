@@ -20,6 +20,7 @@ bash tests/smoke.sh --panel "" regression
 bash tests/smoke.sh --panel "" hotplug
 bash tests/smoke.sh --panel "" profile
 bash tests/smoke.sh --host /tmp/rubato-host.png
+bash tests/smoke.sh --host "" fractional
 bash tests/smoke.sh --panel /tmp/rubato.png preview
 bash tests/smoke.sh --panel /tmp/rubato-cover.png art
 bash tests/smoke.sh --panel /tmp/rubato-dual.png dual
@@ -29,6 +30,9 @@ bash tests/smoke.sh --live
 bash tests/smoke.sh --benchmark 30
 ```
 
+- The fractional host test clicks loaded artwork at 1×, 1.25×, 1.6×, 2× and
+  back at 1× on a private 1920×1080 output. It uses Mesa software OpenGL
+  so Qt Quick runs the cover masks and effects.
 - Node exercises the QML JavaScript source, dispatch guards, arbitration,
   nested interruptions, malformed preferences and the package structure.
 - Python uses generated images and temporary private state. The image test

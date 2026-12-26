@@ -42,8 +42,7 @@ to take the accent and a soft glow from the cover instead.
 
 ## Install
 
-**1.0.0-rc.4 is in testing.** This command installs the repository's default
-branch. It won't pick up an unpublished development build.
+This command installs Rubato from the repository’s default branch.
 
 ```sh
 omarchy plugin add https://github.com/nsumbadze/omarchy-rubato.git --enable
