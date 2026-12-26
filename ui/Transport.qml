@@ -23,6 +23,8 @@ Item {
     theme: row.theme
     enabled: !!row.service?.allowed(action)
     focusable: !row.bar
+    // The bar is too short for a tooltip: it would cover the button.
+    tip: !row.bar
     visible: !row.bar || main || (!row.compact && enabled && action !== "shuffle" && action !== "repeat")
     width: row.bar ? Style.space(21) : main ? theme.button : Style.space(32)
     height: row.bar ? Math.min(row.height,Style.space(26)) : width
