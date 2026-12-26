@@ -87,6 +87,10 @@ if [[ ${1:-} == --panel || ${1:-} == --host ]]; then
   unset SWAYSOCK DISPLAY
   printf 'output * mode 1280x720\n' > "$work/sway.conf"
   case "${3:-}" in
+    fractional)
+      unset QT_QUICK_BACKEND
+      export QSG_RHI_BACKEND=opengl LIBGL_ALWAYS_SOFTWARE=1
+      printf "output * mode 1920x1080\n" > "$work/sway.conf" ;;
     dual|hotplug)
       export WLR_HEADLESS_OUTPUTS=2
       printf 'output HEADLESS-1 scale 1.5\noutput HEADLESS-2 mode 1920x1080\n' >> "$work/sway.conf" ;;
@@ -138,6 +142,16 @@ ART
   export RUBATO_PAGE=${3:-} RUBATO_SHOT=
   if [[ $RUBATO_PAGE == shot-* ]]; then
     export RUBATO_PAGE=${RUBATO_PAGE#shot-} RUBATO_SHOT=${4:-1}
+  fi
+  if [[ $1 == --host && $RUBATO_PAGE == fractional ]]; then
+    socket="$work/sway-ipc.$UID.$compositor.sock"
+    (
+      for scale in 1.25 1.6 2 1; do
+        until grep -Fqs "SCALE $scale requested" "$work/log"; do sleep 0.1; done
+        swaymsg -s "$socket" output HEADLESS-1 scale "$scale"
+      done
+    ) &
+    hotplug=$!
   fi
   if [[ $RUBATO_PAGE == hotplug ]]; then
     socket="$work/sway-ipc.$UID.$compositor.sock"

@@ -20,7 +20,13 @@ Rectangle {
   readonly property bool ready: coverImage.status === Image.Ready
   readonly property real aspect: ready && coverImage.sourceSize.height > 0
     ? coverImage.sourceSize.width / coverImage.sourceSize.height : 1
-  readonly property bool rounded: ready && radius > 0 && visible && GraphicsInfo.api !== GraphicsInfo.Software
+  // Qt can reload the image while walking the item tree for a scale change.
+  // Defer creating or removing the mask layers until that walk finishes.
+  property bool rounded
+  Binding on rounded {
+    delayed: true
+    value: tile.ready && tile.radius > 0 && tile.visible && tile.GraphicsInfo.api !== GraphicsInfo.Software
+  }
   // A layer rasterizes at logical pixels unless told otherwise, and a 20px
   // circle drawn that way stair-steps on a scaled display. Both the mask and
   // the masked image are rendered at device resolution instead.

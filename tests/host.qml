@@ -85,6 +85,32 @@ ShellRoot {
         const slot = slots.find(s => s.id === root.plugin)
         const clockSlot = slots.find(s => s.id === "test.clock")
         const service = root.service
+        if (Quickshell.env("RUBATO_PAGE") === "fractional") {
+          const scales = [1, 1.25, 1.6, 2, 1]
+          const scale = scales[step]
+          if (!service.players.length) {
+            fixture.trackArtUrl = "file://" + Quickshell.env("HOME") + "/Music/album.png"
+            service.players = [fixture]
+            return
+          }
+          if (!widget.coverItem.ready) return
+          if (widget.window.screen.width !== Math.round(1920 / scale)) return
+          if (!widget.opened) {
+            const cover = widget.coverItem
+            const state = fixture.playbackState
+            root.check(cover.visible && cover.rounded, "rounded cover at " + scale)
+            inputFactory.createObject(root).mouseClick(cover, cover.width/2, cover.height/2, Qt.LeftButton, 0, 1)
+            root.check(widget.opened && fixture.playbackState === state, "cover opens at " + scale)
+            return
+          }
+          root.check(widget.panel.backingWindowVisible && widget.panel.reveal === 1, "panel visible at " + scale)
+          widget.close()
+          if (++step === scales.length) {
+            console.log("RUBATO_PASS scaled bar")
+            Qt.quit()
+          } else console.log("SCALE", scales[step], "requested")
+          return
+        }
         switch (step++) {
           case 0:
             root.check(widget && widget.mediaService === service && !slot.visible && clockSlot.visible, "initial")
