@@ -87,6 +87,7 @@ if [[ ${1:-} == --panel || ${1:-} == --host ]]; then
   unset SWAYSOCK DISPLAY
   printf 'output * mode 1280x720\n' > "$work/sway.conf"
   case "${3:-}" in
+    controls) printf "output * mode 1920x1080\n" > "$work/sway.conf" ;;
     fractional)
       unset QT_QUICK_BACKEND
       export QSG_RHI_BACKEND=opengl LIBGL_ALWAYS_SOFTWARE=1

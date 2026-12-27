@@ -21,6 +21,7 @@ bash tests/smoke.sh --panel "" hotplug
 bash tests/smoke.sh --panel "" profile
 bash tests/smoke.sh --host /tmp/rubato-host.png
 bash tests/smoke.sh --host "" fractional
+bash tests/smoke.sh --host "" controls
 bash tests/smoke.sh --panel /tmp/rubato.png preview
 bash tests/smoke.sh --panel /tmp/rubato-cover.png art
 bash tests/smoke.sh --panel /tmp/rubato-dual.png dual

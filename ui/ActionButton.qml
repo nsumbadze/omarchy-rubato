@@ -10,6 +10,7 @@ Rectangle {
   property string hint: text
   property string trailing
   property bool tip: true
+  property bool handleDoubleClick: false
   property bool selected: false
   property bool marker: false
   property bool primary: false
@@ -97,5 +98,10 @@ Rectangle {
     cursorShape: Qt.PointingHandCursor
     onPressed: root.pressed()
     onClicked: root.clicked()
+    // Consume the second bar click before it reaches the background gesture.
+    onDoubleClicked: mouse => {
+      mouse.accepted = root.handleDoubleClick
+      if (mouse.accepted) root.activate()
+    }
   }
 }

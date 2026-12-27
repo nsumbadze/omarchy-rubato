@@ -12,6 +12,21 @@ Item {
   readonly property var session: service?.current
   readonly property var player: session?.player
   property bool bar: false
+  property var hostBar: null
+  // Omarchy routes left clicks and sets the pointer from its target list.
+  // Hidden controls are skipped by the bar's hit test.
+  property var registeredBar: null
+  function syncBar(host) {
+    if (registeredBar === host) return
+    for (const button of [previousButton, centerButton, nextButton]) {
+      registeredBar?.unregisterClickTarget?.(button)
+      host?.registerClickTarget?.(button)
+    }
+    registeredBar = host
+  }
+  onHostBarChanged: syncBar(hostBar)
+  Component.onCompleted: syncBar(hostBar)
+  Component.onDestruction: syncBar(null)
   property bool compact: false
   readonly property alias playItem: centerButton
   property int spacing: Style.space(bar ? 3 : theme.nativeStyle ? 7 : 15)
@@ -20,6 +35,11 @@ Item {
     required property string action
     readonly property bool main: action === "playPause"
     property var target
+    readonly property bool pressable: enabled
+    function triggerPress(button) {
+      if (button === Qt.LeftButton) activate()
+    }
+    handleDoubleClick: row.bar
     theme: row.theme
     enabled: !!row.service?.allowed(action)
     focusable: !row.bar
@@ -52,12 +72,12 @@ Item {
     spacing: row.spacing
     height: row.height
     Action { action: "shuffle"; selected: !!row.player?.shuffle }
-    Action { action: "previous" }
+    Action { id: previousButton; action: "previous" }
     Action {
       id: centerButton
       action: "playPause"
     }
-    Action { action: "next" }
+    Action { id: nextButton; action: "next" }
     Action {
       action: "repeat"
       selected: !!row.player?.loopState
