@@ -269,3 +269,12 @@ test("Fusion shows music covers whole and video thumbnails as a banner", () => {
   assert.equal(model.banner("tile",true,16/9,""),false)
   assert.equal(model.banner("banner",true,1,"Album"),true)
 })
+
+test("bar text preferences preserve defaults and bound character limits", () => {
+  const bar = settings.validate({bar:{trackFormat:"bad", textAlign:"bad", maxChars:-2}}).bar
+  assert.equal(bar.trackFormat, "trackTitle")
+  assert.equal(bar.textAlign, "center")
+  assert.equal(bar.boldTitle, true)
+  assert.equal(bar.maxChars, 0)
+  assert.equal(settings.validate({bar:{maxChars:500}}).bar.maxChars, 100)
+})

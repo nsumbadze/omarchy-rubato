@@ -43,6 +43,10 @@ function validate(raw) {
       wheelAction: choice(s.bar?.wheelAction, ["track", "none", "volume"]),
       middleAction: choice(s.bar?.middleAction, ["mute", "next"]),
       compactBar: s.bar?.compactBar === true,
+      trackFormat: choice(s.bar?.trackFormat, ["trackTitle", "artistTitle", "artistOnly"]),
+      textAlign: choice(s.bar?.textAlign, ["center", "left", "right", "fitContent"]),
+      maxChars: bounded(s.bar?.maxChars, 0, 0, 100),
+      boldTitle: s.bar?.boldTitle !== false,
       textOpacity: bounded(s.bar?.textOpacity, 100, 40, 100),
       primaryAction: choice(s.bar?.primaryAction, ["auto", "playPause", "panel"])
     }),

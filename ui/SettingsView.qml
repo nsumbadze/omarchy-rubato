@@ -89,7 +89,12 @@ Column {
       case "appearance": return [{title: "", rows: [["appearance","artworkAccent"], ["appearance","motion"]]}]
       case "bar": return [
         {title: t("layout"), rows: [["bar","mode",["adaptive","icon","disc","title","compact","artwork","full"]],
-          ["bar","maxWidth",widths]].concat(screenName ? [["bar","screen"]] : [], [["bar","textOpacity",[100,85,70,55,40]], ["bar","showPaused"]])},
+          ["bar","maxWidth",widths]].concat(screenName ? [["bar","screen"]] : [], [["bar","showPaused"]])},
+        {title: t("barText"), note: t("barTextHint"), rows: [
+          ["bar","trackFormat",["trackTitle","artistTitle","artistOnly"]],
+          ["bar","textAlign",["center","left","right","fitContent"]],
+          ["bar","maxChars",[0,10,15,20,25,30,35,40,50,60,80,100]],
+          ["bar","textOpacity",[100,85,70,55,40]], ["bar","boldTitle"]]},
         {title: t("mouse"), note: t("mouseHint"), rows: [["bar","primaryAction",["auto","playPause","panel"]], ["bar","middleAction",["mute","next"]],
           ["bar","wheelAction",["track","volume","none"]]]}]
       case "playback": return [
@@ -136,7 +141,8 @@ Column {
   // A setting that has no effect yet stays visible, but cannot be changed.
   function applies(key) {
     if (key === "artworkAccent") return prefs.appearance.colorMode === "theme"
-    if (key === "maxWidth" || key === "textOpacity") return !["icon","disc"].includes(read("mode","bar"))
+    if (["maxWidth","trackFormat","textAlign","maxChars","textOpacity","boldTitle"].includes(key))
+      return !["icon","disc"].includes(read("mode","bar"))
     if (key === "browserTrigger") return prefs.interruption.mode !== "disabled"
     if (key === "resumeDelayMs") return prefs.interruption.mode === "resume"
     return true
@@ -152,6 +158,7 @@ Column {
       case "resumeDelayMs": return t("seconds").replace("%1", number)
       case "retentionDays": return strings.tn("days", v).replace("%1", number)
       case "maxWidth": return number + " px"
+      case "maxChars": return v ? number : t("noLimit")
       case "textOpacity": return number + "%"
       default: return number
     }
