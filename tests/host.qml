@@ -20,8 +20,9 @@ ShellRoot {
   property var settings: ({id: plugin})
   function pluginShellForId(id) { return id === plugin ? facade : null }
   function configure(position) {
+    const controls = Quickshell.env("RUBATO_PAGE") === "controls"
     const config = {position, background:"opaque", layout:{
-      left:[settings], center:[{id:"test.clock"}], right:[]}}
+      left:controls ? [] : [settings], centerEnd:controls ? [settings] : [], center:[{id:"test.clock"}], right:[]}}
     // The installed shell publishes the previous config to plugin facades.
     facade.barConfig = published || config
     published = config
@@ -77,6 +78,7 @@ ShellRoot {
     interval: 600
     property int step: 0
     property int center
+    property real playX
     onTriggered: {
       try {
         const bar = root.bar
@@ -85,6 +87,59 @@ ShellRoot {
         const slot = slots.find(s => s.id === root.plugin)
         const clockSlot = slots.find(s => s.id === "test.clock")
         const service = root.service
+        if (Quickshell.env("RUBATO_PAGE") === "controls") {
+          const input = inputFactory.createObject(root)
+          const play = widget.playItem
+          const x = play.mapToItem(null, play.width/2, play.height/2).x
+          if (step++ === 0) {
+            service.players = [fixture]
+            service.update("bar", "textAlign", "left")
+            fixture.trackTitle = "Short"
+          } else if (step === 2) {
+            root.check(widget.full && play.visible, "full transport")
+            playX = x
+            fixture.trackTitle = "Long title ".repeat(8)
+          } else if (step === 3) {
+            root.check(x === playX, "stable play position")
+            const hostSlot = bar.moduleSlots.find(s => s.activeItem === widget)
+            const pointer = hostSlot.children.find(c => c.heldTarget !== undefined)
+            let backgroundClicks = 0
+            let watched = 0
+            function watch(item) {
+              if (item.doubleClicked && item.suppressClick !== undefined && item !== pointer) {
+                watched++
+                item.doubleClicked.connect(() => backgroundClicks++)
+              }
+              for (const child of item.children) watch(child)
+            }
+            watch(widget.window.contentItem)
+            root.check(watched > 0, "bar gesture area present")
+            for (const action of ["next", "previous", "playPause"]) {
+              const button = bar.clickTargets.find(t => t.action === action && t.visible)
+              root.check(button && bar.moduleTargetClickable(button), action + " pointer target")
+              input.mouseMove(button, button.width/2, button.height/2, 1, 0, 0)
+              root.check(pointer.cursorShape === Qt.PointingHandCursor, action + " hand cursor")
+              const before = fixture.uniqueId
+              const state = fixture.playbackState
+              input.mouseDoubleClickSequence(button, button.width/2, button.height/2, Qt.LeftButton, 0, 1)
+              const delta = action === "next" ? 2 : action === "previous" ? -2 : 0
+              root.check(fixture.uniqueId === before + delta && fixture.playbackState === state,
+                action + " double click " + (fixture.uniqueId-before))
+            }
+            root.check(fixture.toggleCalls === 2 && !backgroundClicks, "two toggles without bar gestures")
+            service.update("bar", "textAlign", "fitContent")
+            fixture.trackTitle = "Tiny"
+          } else if (step === 4) {
+            playX = x
+            input.mouseMove(play, play.width/2, play.height/2, 1, 0, 0)
+            fixture.trackTitle = "Long title ".repeat(8)
+          } else {
+            root.check(x === playX, "fit content holds controls under the pointer")
+            console.log("RUBATO_PASS controls")
+            Qt.quit()
+          }
+          return
+        }
         if (Quickshell.env("RUBATO_PAGE") === "fractional") {
           const scales = [1, 1.25, 1.6, 2, 1]
           const scale = scales[step]

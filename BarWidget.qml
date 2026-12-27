@@ -240,15 +240,21 @@ Ui.BarWidget {
       id: label
       visible: root.mode !== "icon" && !root.disc
       anchors.verticalCenter: parent.verticalCenter
-      width: Math.max(0,Math.min(implicitWidth,root.budget-
-        (barCover.visible ? barCover.width+parent.spacing : 0)-(transport.visible ? transport.width+parent.spacing : 0)-
-        (pin.visible ? pin.width+parent.spacing : 0)-2*root.titlePadding))
+      // Reserve the title column so a new track cannot move the controls.
+      // Fit content may resize again once the pointer leaves the buttons.
+      readonly property real available: Math.max(0, root.budget - 2*root.titlePadding
+        - (barCover.visible ? barCover.width+parent.spacing : 0)
+        - (transport.visible ? transport.width+parent.spacing : 0)
+        - (pin.visible ? pin.width+parent.spacing : 0))
+      width: transport.visible && root.prefs.textAlign !== "fitContent" ? available
+        : Math.min(available, controlsHover.titleWidth >= 0 ? controlsHover.titleWidth : implicitWidth)
       color: tokens.fg
       opacity: (root.prefs.textOpacity ?? 100) / 100
       font.family: tokens.family
       font.pixelSize: Style.space(12)
       font.bold: root.prefs.boldTitle !== false
-      horizontalAlignment: Text.AlignHCenter
+      horizontalAlignment: root.prefs.textAlign === "left" ? Text.AlignLeft
+        : root.prefs.textAlign === "right" ? Text.AlignRight : Text.AlignHCenter
       text: root.mode === "icon" ? "" : Model.barTitle(root.session, root.prefs)
       Accessible.name: root.session?.label ?? ""
     }
@@ -267,6 +273,12 @@ Ui.BarWidget {
       strings: catalog
       visible: root.full || root.mode === "compact"
       bar: true
+      hostBar: root.bar
+      HoverHandler {
+        id: controlsHover
+        property real titleWidth: -1
+        onHoveredChanged: titleWidth = hovered ? label.width : -1
+      }
       compact: !root.full
       height: root.barSize
     }

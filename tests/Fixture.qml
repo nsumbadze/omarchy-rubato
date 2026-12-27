@@ -32,7 +32,8 @@ QtObject {
   property bool positionSupported: true
   property real length: 243
   property real position: 86
-  function togglePlaying() { playbackState = playbackState === 1 ? 2 : 1 }
+  property int toggleCalls: 0
+  function togglePlaying() { toggleCalls++; playbackState = playbackState === 1 ? 2 : 1 }
   function next() { uniqueId++ }
   function previous() { uniqueId-- }
 }
