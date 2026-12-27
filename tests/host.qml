@@ -293,6 +293,31 @@ ShellRoot {
           case 28:
             root.check(widget.coverItem.angle === root.angle, "a paused disc stops where it was")
             fixture.playbackState = 1
+            fixture.trackTitle = "Big TV"
+            service.update("bar", "mode", "title")
+            service.update("bar", "boldTitle", false)
+            service.update("bar", "textAlign", "left")
+            break
+          case 29:
+            root.check(widget.labelItem.mapToItem(widget, 0, 0).x === widget.titlePadding
+              && !widget.labelItem.font.bold, "left aligned regular title")
+            service.update("bar", "textAlign", "right")
+            break
+          case 30:
+            root.check(Math.abs(widget.labelItem.mapToItem(widget, widget.labelItem.width, 0).x
+              - widget.width + widget.titlePadding) < 1, "right aligned title")
+            service.update("bar", "textAlign", "fitContent")
+            service.update("bar", "trackFormat", "artistTitle")
+            service.update("bar", "maxChars", 10)
+            break
+          case 31:
+            root.check(widget.labelItem.text === "Artist — B…" && widget.width < widget.budget,
+              "artist with capped title fits the content")
+            fixture.desktopEntry = "chromium"
+            break
+          case 32:
+            root.check(widget.labelItem.text === "Big TV" && widget.width ===
+              Math.ceil(widget.labelItem.width) + 2*widget.titlePadding, "browser title shrinks without channel")
             console.log("RUBATO_PASS installed bar")
             Qt.quit()
         }

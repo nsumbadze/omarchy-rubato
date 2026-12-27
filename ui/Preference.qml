@@ -71,10 +71,13 @@ Item {
   }
   Controls.ComboBox {
     id: selector
+    readonly property int optionHeight: Style.space(28)
+    readonly property int visibleRows: Math.min(count, 7)
+    readonly property bool scrollable: count > visibleRows
     visible: !row.toggle
     anchors.right: parent.right
     anchors.verticalCenter: parent.verticalCenter
-    width: Math.min(row.width*0.6,Math.max(Style.space(55),row.widest+Style.space(33)))
+    width: Math.min(row.width*0.6,Math.max(Style.space(55),row.widest+Style.space(scrollable ? 44 : 33)))
     height: Style.space(28)
     Accessible.name: row.title
     model: row.choices
@@ -103,15 +106,32 @@ Item {
     }
     popup: Controls.Popup {
       width: selector.width
-      implicitHeight: Math.min(Style.space(200),list.contentHeight+4)
-      padding: 2
+      implicitHeight: selector.visibleRows * selector.optionHeight + 2*padding
+      padding: Style.space(4)
       margins: 6
-      y: selector.height
+      y: selector.height + Style.space(3)
+      onOpened: {
+        // Center on a whole row, leaving the first and last choices reachable.
+        const first = Math.max(0, Math.min(selector.currentIndex - Math.floor(selector.visibleRows/2),
+          selector.count - selector.visibleRows))
+        list.positionViewAtIndex(first, ListView.Beginning)
+      }
       background: Rectangle { color: row.theme.bg; radius: row.theme.corner(7); border.color: row.theme.frameColor }
       contentItem: ListView {
         id: list
         clip: true
-        implicitHeight: contentHeight
+        boundsBehavior: Flickable.StopAtBounds
+        snapMode: ListView.SnapToItem
+        Controls.ScrollBar.vertical: Controls.ScrollBar {
+          policy: selector.scrollable ? Controls.ScrollBar.AlwaysOn : Controls.ScrollBar.AlwaysOff
+          padding: 0
+          contentItem: Rectangle {
+            implicitWidth: Style.space(3)
+            radius: width/2
+            color: row.theme.dim
+          }
+          background: null
+        }
         model: selector.delegateModel
         currentIndex: selector.highlightedIndex
       }
@@ -120,16 +140,29 @@ Item {
       id: option
       required property int index
       required property var modelData
-      width: selector.width-4
-      height: Style.space(28)
+      readonly property bool selected: selector.currentIndex === index
+      width: list.width - (selector.scrollable ? Style.space(6) : 0)
+      height: selector.optionHeight
       leftPadding: Style.space(7)
-      rightPadding: Style.space(7)
+      rightPadding: Style.space(selector.scrollable ? 16 : 7)
+      Label {
+        visible: selector.scrollable && option.selected
+        anchors.right: parent.right
+        anchors.rightMargin: Style.space(5)
+        anchors.verticalCenter: parent.verticalCenter
+        color: row.theme.accent
+        text: "✓"
+      }
       contentItem: Label {
         font.family: row.theme.family
-        color: selector.currentIndex === option.index ? row.theme.accent : row.theme.fg
+        color: option.selected ? row.theme.accent : row.theme.fg
         text: row.format(option.modelData)
       }
-      background: Rectangle { radius: row.theme.corner(5); color: selector.highlightedIndex === option.index ? row.theme.hover : "transparent" }
+      background: Rectangle {
+        radius: row.theme.corner(5)
+        color: selector.highlightedIndex === option.index ? row.theme.hover
+          : option.selected ? Qt.alpha(row.theme.accent, 0.1) : "transparent"
+      }
     }
   }
 }

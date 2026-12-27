@@ -285,9 +285,13 @@ ShellRoot {
         facade.barConfig = JSON.parse(disk.text())
         const s=root.service
         if (Quickshell.env("RUBATO_WRITE")==="1") {
-          root.check(s.update("playback","follow",false) && s.update("bar","middleAction","next"),"disk save")
+          root.check(s.update("playback","follow",false) && s.update("bar","middleAction","next") &&
+            s.update("bar","trackFormat","artistTitle") && s.update("bar","maxChars",25) &&
+            s.update("bar","textAlign","fitContent") && s.update("bar","boldTitle",false),"disk save")
         } else {
           root.check(!s.prefs.playback.follow && s.prefs.bar.middleAction==="next" &&
+            s.prefs.bar.trackFormat==="artistTitle" && s.prefs.bar.maxChars===25 &&
+            s.prefs.bar.textAlign==="fitContent" && !s.prefs.bar.boldTitle &&
             s.prefs.playback.seekStepSeconds===17 && s.entry.bar.custom===42 && s.entry.extra==="keep" &&
             s.prefs.bar.monitorOverrides["HEADLESS-1"].maxWidth===170 && !s.prefs.privacy.remoteArtwork,"fresh process settings")
         }

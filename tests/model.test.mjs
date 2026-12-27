@@ -63,3 +63,16 @@ test("header ink keeps its contrast above the estimated artwork wash", () => {
     }
   }
 })
+
+test("bar formatting keeps browser channel names out of the title", () => {
+  const song = {artist:"White Lies", title:"Big TV", source:"Spotify"}
+  assert.equal(model.barTitle(song, {}), "Big TV")
+  assert.equal(model.barTitle(song, {trackFormat:"artistTitle"}), "White Lies — Big TV")
+  assert.equal(model.barTitle(song, {trackFormat:"artistOnly"}), "White Lies")
+  assert.equal(model.barTitle({...song, artist:""}, {trackFormat:"artistOnly"}), "Big TV")
+  for (const trackFormat of ["trackTitle", "artistTitle", "artistOnly"]) {
+    assert.equal(model.barTitle({...song, browser:true}, {trackFormat}), "Big TV")
+  }
+  assert.equal(model.barTitle({title:"🎵猫abc"}, {maxChars:2}), "🎵猫…")
+  assert.equal(model.barTitle(song, {maxChars:6}), "Big TV")
+})

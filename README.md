@@ -146,7 +146,11 @@ Open **…** and pick a page. Changes apply immediately.
   turns the artwork in place, like a record, stops it while paused or when
   animations are off, and keeps the equalizer mark over a loaded cover. With no
   cover it turns the mark on a plain equalizer tile. **Title only** hides
-  the cover and buttons, and **Title opacity** softens the text. One display can
+  the cover and buttons. Under **Bar text**, choose the title, artist or both
+  for non-browser players. Browsers keep the page or video title. Align the
+  contents left, right or center, or choose **Fit content** to shrink the widget
+  for short tracks. Set a character limit, adjust **Title opacity** or turn off
+  **Bold title**. The full label stays available on hover. One display can
   have its own layout. The widget never takes more than a seventh of the
   display, and vertical bars use an icon unless you choose **Cover only**.
 - **Playback.** Follow new playback or stay on your choice, set the seek

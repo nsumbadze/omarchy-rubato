@@ -75,7 +75,9 @@ Ui.BarWidget {
   Component.onDestruction: registered?.unregister(root)
   visible: requestingSettings || (opened && !!panel?.loadedContent?.configuring)
     || (!!session && (session.playing || prefs.showPaused !== false))
-  implicitWidth: !visible ? 0 : mode === "icon" || disc ? barSize : budget
+  readonly property int titlePadding: Style.space(10)
+  implicitWidth: !visible ? 0 : mode === "icon" || disc ? barSize
+    : prefs.textAlign === "fitContent" ? Math.min(budget, Math.ceil(content.implicitWidth) + 2*titlePadding) : budget
   implicitHeight: visible ? barSize : 0
   Behavior on implicitWidth {
     enabled: tokens.motion && root.visible && !root.vertical && root.implicitWidth < root.budget
@@ -141,7 +143,16 @@ Ui.BarWidget {
   }
   Translations { id: catalog; directory: Qt.resolvedUrl("i18n") }
   Row {
-    anchors.centerIn: parent
+    id: content
+    anchors.verticalCenter: parent.verticalCenter
+    x: {
+      const spare = root.width - width
+      if (label.visible && spare > 2*root.titlePadding) {
+        if (root.prefs.textAlign === "left") return root.titlePadding
+        if (root.prefs.textAlign === "right") return spare - root.titlePadding
+      }
+      return Math.round(spare/2)
+    }
     spacing: Style.space(7)
     Rubato.Cover {
       id: barCover
@@ -231,14 +242,14 @@ Ui.BarWidget {
       anchors.verticalCenter: parent.verticalCenter
       width: Math.max(0,Math.min(implicitWidth,root.budget-
         (barCover.visible ? barCover.width+parent.spacing : 0)-(transport.visible ? transport.width+parent.spacing : 0)-
-        (pin.visible ? pin.width+parent.spacing : 0)-Style.space(20)))
+        (pin.visible ? pin.width+parent.spacing : 0)-2*root.titlePadding))
       color: tokens.fg
       opacity: (root.prefs.textOpacity ?? 100) / 100
       font.family: tokens.family
       font.pixelSize: Style.space(12)
-      font.bold: true
+      font.bold: root.prefs.boldTitle !== false
       horizontalAlignment: Text.AlignHCenter
-      text: root.mode === "icon" ? "" : root.session?.title || root.session?.artist || root.session?.source || ""
+      text: root.mode === "icon" ? "" : Model.barTitle(root.session, root.prefs)
       Accessible.name: root.session?.label ?? ""
     }
     Rubato.Glyph {

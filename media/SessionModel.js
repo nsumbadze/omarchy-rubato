@@ -36,6 +36,20 @@ function snapshot(players, playing, paused) {
   })
 }
 
+// Keep the full session label for tooltips and accessibility. Browser artists
+// are often channel names, so only apply artist formats to other players.
+function barTitle(row, prefs) {
+  if (!row) return ""
+  let text = row.title || (row.browser ? "" : row.artist) || row.source || ""
+  if (!row.browser && row.artist) {
+    if (prefs.trackFormat === "artistOnly") text = row.artist
+    if (prefs.trackFormat === "artistTitle" && row.title) text = row.artist + " — " + row.title
+  }
+  if (!prefs.maxChars) return text
+  const chars = Array.from(text)
+  return chars.length > prefs.maxChars ? chars.slice(0, prefs.maxChars).join("").trim() + "…" : text
+}
+
 function summary(discovered, sessions) {
   const playing = sessions.filter(session => session.playing).length
   return { discovered, playing, paused: sessions.length - playing }
