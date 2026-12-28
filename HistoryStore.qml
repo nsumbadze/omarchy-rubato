@@ -1,5 +1,6 @@
 import QtQuick
 import "media/SessionModel.js" as Model
+import "policy/HistoryQueue.js" as HistoryQueue
 
 Item {
   id: root
@@ -17,9 +18,9 @@ Item {
 
   function enqueue(operation, extra) {
     const request = Object.assign({operation, days: privacy.retentionDays, generation}, extra || {})
-    if (operation === "clear") queue = []
-    if (queue.length >= 64) { failed = true; return }
-    queue = queue.concat([request])
+    const next = HistoryQueue.add(queue, request)
+    if (!next) { failed = true; return }
+    queue = next
     pump()
   }
   function pump() {

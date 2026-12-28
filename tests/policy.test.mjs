@@ -270,6 +270,21 @@ test("Fusion shows music covers whole and video thumbnails as a banner", () => {
   assert.equal(model.banner("banner",true,1,"Album"),true)
 })
 
+test("a full history queue drops writes but never deletions", () => {
+  const history = load("policy/HistoryQueue")
+  let queue = []
+  for (let n=0; n<64; ++n) queue = history.add(queue,{operation:"append",n})
+  assert.equal(queue.length,64)
+  for (const operation of ["append","read"]) assert.equal(history.add(queue,{operation}),null)
+  const removed = history.add(queue,{operation:"remove",remove:"vlc"})
+  assert.equal(removed.length,65)
+  assert.equal(removed[64].remove,"vlc")
+  assert.equal(history.add(removed,{operation:"remove",remove:"mpv"}).length,66)
+  const cleared = history.add(removed,{operation:"clear"})
+  assert.equal(cleared.length,1)
+  assert.equal(cleared[0].operation,"clear")
+})
+
 test("bar text preferences preserve defaults and bound character limits", () => {
   const bar = settings.validate({bar:{trackFormat:"bad", textAlign:"bad", maxChars:-2}}).bar
   assert.equal(bar.trackFormat, "trackTitle")
