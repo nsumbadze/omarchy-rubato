@@ -90,6 +90,20 @@ class PrivateTest(unittest.TestCase):
         self.run_helper(False, days=1, add=row)
         self.assertFalse((self.home / "state").exists())
 
+    def test_clock_step_back(self):
+        now = int(time.time())
+        rows = [dict(app="sample", title=title, artist="Artist", at=at)
+                for title, at in (("Before", now + 7200), ("After", now))]
+        for row in rows:
+            self.run_helper(operation="append", days=1, add=row)
+        path = self.home / "state/omarchy-rubato/history.json"
+        self.assertEqual(self.run_helper(operation="read", days=1), rows)
+        self.assertEqual(json.loads(path.read_text()), rows)
+        with patch.dict(os.environ, self.env), patch.object(io.time, "time", return_value=now + 86400 + 3600):
+            self.assertEqual(io.history(dict(operation="read", days=1)), rows[:1])
+        with patch.dict(os.environ, self.env), patch.object(io.time, "time", return_value=now + 86400 + 7201):
+            self.assertEqual(io.history(dict(operation="read", days=1)), [])
+
     def test_unicode_history(self):
         row = dict(app="sample", title="a" * 255 + "\U0001f3b5", artist="Artist", at=int(time.time()))
         self.assertEqual(self.run_helper(operation="append", days=1, add=row), [row])

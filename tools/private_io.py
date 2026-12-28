@@ -101,7 +101,9 @@ def history(request):
         if not isinstance(row, dict) or set(row) != {"app", "title", "artist", "at"}:
             continue
         row = {key: clean(value) for key, value in row.items()}
-        if type(row["at"]) is not int or not cutoff <= row["at"] <= now:
+        # A row from the future only means that the clock stepped back. Keep it
+        # unchanged, so that it expires normally once the clock is right again.
+        if type(row["at"]) is not int or row["at"] < cutoff:
             continue
         if not all(isinstance(row[k], str) and len(row[k]) <= 256 for k in ("title", "artist", "app")):
             continue

@@ -74,7 +74,8 @@ The private file is `$XDG_STATE_HOME/omarchy-rubato/history.json`, normally
 `~/.local/state/omarchy-rubato/history.json`. New directories use mode 0700
 and files use 0600. Files are unencrypted. A same-user process or a backup
 can read them. The helper caps history at 2,000 entries or 2 MiB and applies
-retention on read and append. The panel displays the latest 50 entries.
+retention on read and append. Entries dated in the future, left by a clock
+that stepped back, stay until their own date expires. The panel displays the latest 50 entries.
 A disabled plugin does not schedule cleanup.
 
 Turning recording off leaves saved records intact. Use History and privacy
