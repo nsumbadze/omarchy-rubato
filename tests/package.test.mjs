@@ -27,12 +27,39 @@ function runtime(dir) {
   }
   return files
 }
+// Return the direct body of every Text item, without comments, strings or
+// nested items, so that a property of a child never counts for its parent.
+function textItems(source) {
+  const code = source.replace(/\/\/.*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`/g,
+    match => match.startsWith("/") ? " " : '""')
+  return Array.from(code.matchAll(/\bText\s*\{/g), match => {
+    let body = ""
+    let depth = 1
+    for (let i = match.index + match[0].length; i < code.length && depth; i++) {
+      if (code[i] === "{") depth++
+      else if (code[i] === "}") depth--
+      else if (depth === 1) body += code[i]
+    }
+    return body
+  })
+}
+const plain = body => /\btextFormat:\s*Text\.PlainText\b/.test(body)
+test("the plain text guard checks each item", () => {
+  const good = 'Text { text: "}"; textFormat: Text.PlainText }'
+  const check = source => textItems(source).map(plain).join()
+  assert.equal(check(good), "true")
+  assert.equal(check(`Item { ${good} Text { text: "a" } }`), "true,false")
+  assert.equal(check(`Text { ${good} }`), "false,true")
+  assert.equal(check("Text { Item { x: 1 } textFormat: Text.PlainText }"), "true")
+  assert.equal(check("Text { // textFormat: Text.PlainText\n }"), "false")
+  assert.equal(check("Text { textFormat: Text.RichText }"), "false")
+})
 test("no external launch, direct artwork image binding or automatic text sinks", () => {
   const catalog = JSON.parse(readFileSync("i18n/en.json"))
   for (const file of runtime(".")) {
     const source = readFileSync(file,"utf8")
     assert.doesNotMatch(source, /execDetached|\.run\(|XMLHttpRequest|Qt\.openUrlExternally|Text\.AutoText|source:\s*.*trackArtUrl/)
-    if (/\bText\s*\{/.test(source)) assert.match(source,/textFormat: Text\.PlainText/)
+    for (const body of textItems(source)) assert.ok(plain(body), file + ": Text without Text.PlainText")
     for (const [,key] of source.matchAll(/\.t\("([a-zA-Z]+)"\)/g)) assert.ok(catalog[key], key)
   }
 })
