@@ -119,6 +119,15 @@ class PrivateTest(unittest.TestCase):
                 with self.assertRaisesRegex(io.CoverError, reason):
                     io.fetch_cover("https://example.org/private")
 
+    def test_redirect_without_location(self):
+        with patch.object(io, "connect"), patch.object(io.http.client, "HTTPSConnection") as client:
+            response = client.return_value.getresponse.return_value
+            response.status = 302
+            response.headers = io.http.client.HTTPMessage()
+            with self.assertRaisesRegex(io.CoverError, "coverServer"):
+                io.fetch_cover("https://example.org/private")
+            client.return_value.request.assert_called_once()
+
     def test_connection_fallback(self):
         addresses = [(io.socket.AF_INET, io.socket.SOCK_STREAM, 6, "", (ip, 443))
                      for ip in ("1.1.1.1", "8.8.8.8")]

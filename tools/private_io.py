@@ -189,7 +189,10 @@ def download(value, spotify_only=False):
                                headers={"Accept": "image/jpeg, image/png", "User-Agent": "Rubato/1.0"})
             response = connection.getresponse()
             if response.status in (301, 302, 303, 307, 308):
-                value = urljoin(value, response.headers["Location"])
+                location = response.headers.get("Location")
+                if not location:
+                    raise CoverError("coverServer")
+                value = urljoin(value, location)
                 continue
             if response.status != 200:
                 raise CoverError({403: "coverDenied", 404: "coverNotFound", 429: "coverRateLimit"}
