@@ -83,6 +83,13 @@ class PrivateTest(unittest.TestCase):
         link.unlink()
         self.assertEqual(self.run_helper(operation="read", days=1), [row])
 
+    def test_unknown_operation(self):
+        row = dict(app="sample", title="Track", artist="Artist", at=int(time.time()))
+        for operation in ("probe", "", None, ["read"]):
+            self.run_helper(False, operation=operation, days=1, add=row)
+        self.run_helper(False, days=1, add=row)
+        self.assertFalse((self.home / "state").exists())
+
     def test_unicode_history(self):
         row = dict(app="sample", title="a" * 255 + "\U0001f3b5", artist="Artist", at=int(time.time()))
         self.assertEqual(self.run_helper(operation="append", days=1, add=row), [row])

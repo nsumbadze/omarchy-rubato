@@ -387,8 +387,10 @@ if __name__ == "__main__":
                 result = {"error": error.args[0] if isinstance(error, CoverError) else "storageError"}
         elif request["operation"] == "clearCovers":
             result = clear_covers()
-        else:
+        elif request["operation"] in ("read", "append", "remove", "clear"):
             result = history(request)
+        else:
+            raise ValueError()
         print(json.dumps(result, ensure_ascii=False))
     except Exception:
         sys.exit(1)
