@@ -1,4 +1,5 @@
 import QtQuick
+import "media/SessionModel.js" as Model
 
 Item {
   id: root
@@ -67,7 +68,7 @@ Item {
       if (end > now) due = Math.min(due, end)
       else if (end !== 0) {
         const item = {at: Math.floor(now / 60000) * 60, app: r.app,
-          title: r.title.slice(0, 256), artist: r.artist.slice(0, 256)}
+          title: Model.truncate(r.title, 256), artist: Model.truncate(r.artist, 256)}
         if (local) enqueue("append", {add: item})
         else rows = rows.concat([item]).slice(-50)
         next[key] = 0

@@ -74,6 +74,11 @@ def read_regular(path, limit, *, dir_fd=None, private=False):
         return value
 
 
+def clean(value):
+    # A lone surrogate is valid in JSON input but cannot be encoded as UTF-8.
+    return value.encode("utf-8", "ignore").decode() if isinstance(value, str) else value
+
+
 def history(request):
     path = directory("STATE") / "history.json"
     if request["operation"] == "clear":
@@ -95,6 +100,7 @@ def history(request):
     for row in reversed(data[-2000:]):
         if not isinstance(row, dict) or set(row) != {"app", "title", "artist", "at"}:
             continue
+        row = {key: clean(value) for key, value in row.items()}
         if type(row["at"]) is not int or not cutoff <= row["at"] <= now:
             continue
         if not all(isinstance(row[k], str) and len(row[k]) <= 256 for k in ("title", "artist", "app")):

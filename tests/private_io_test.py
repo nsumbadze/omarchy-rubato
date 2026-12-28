@@ -69,6 +69,14 @@ class PrivateTest(unittest.TestCase):
         self.run_helper(operation="clear")
         self.assertFalse(path.exists())
 
+    def test_unicode_history(self):
+        row = dict(app="sample", title="a" * 255 + "\U0001f3b5", artist="Artist", at=int(time.time()))
+        self.assertEqual(self.run_helper(operation="append", days=1, add=row), [row])
+        self.run_helper(operation="clear", days=1)
+        broken = dict(row, title="Track \ud83c", artist="\udfb5Artist")
+        self.assertEqual(self.run_helper(operation="append", days=1, add=broken),
+                         [dict(row, title="Track ", artist="Artist")])
+
     def test_network(self):
         for bad in ("http://example.org/", "https://localhost:8443/", "https://user@localhost/",
                     "https://127.0.0.1/", "https://[::1]/", "https://169.254.169.254/"):

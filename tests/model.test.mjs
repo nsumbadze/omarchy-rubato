@@ -25,6 +25,16 @@ test("bounded single-line plain text preserves international names", () => {
   assert.equal(model.clean("x".repeat(100000)).length, 512)
   assert.equal(model.clean({}), "")
 })
+test("truncation counts code points and never splits an emoji", () => {
+  assert.equal(model.truncate("a".repeat(255) + "🎵b", 256), "a".repeat(255) + "🎵")
+  assert.equal(model.truncate("a" + "🎵".repeat(300), 256), "a" + "🎵".repeat(255))
+  assert.equal(model.truncate("🎵", 256), "🎵")
+  assert.equal(model.clean("a".repeat(511) + "🎵b"), "a".repeat(511) + "🎵")
+  assert.ok(model.clean("a" + "🎵".repeat(100000)).isWellFormed())
+  // The store cannot load in Node, so check that it uses the shared helper.
+  const store = readFileSync(new URL("../HistoryStore.qml", import.meta.url), "utf8")
+  for (const field of ["title", "artist"]) assert.ok(store.includes(`${field}: Model.truncate(r.${field}, 256)`))
+})
 test("IPC includes counts only", () => {
   const sessions = snapshot(a, { ...b, playbackState: "Paused" })
   assert.equal(JSON.stringify(model.summary(3, sessions)), '{"discovered":3,"playing":1,"paused":1}')
