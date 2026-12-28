@@ -1,4 +1,6 @@
 import QtQuick
+import "media/SessionModel.js" as Model
+import "policy/HistoryQueue.js" as HistoryQueue
 
 Item {
   id: root
@@ -16,9 +18,9 @@ Item {
 
   function enqueue(operation, extra) {
     const request = Object.assign({operation, days: privacy.retentionDays, generation}, extra || {})
-    if (operation === "clear") queue = []
-    if (queue.length >= 64) { failed = true; return }
-    queue = queue.concat([request])
+    const next = HistoryQueue.add(queue, request)
+    if (!next) { failed = true; return }
+    queue = next
     pump()
   }
   function pump() {
@@ -67,7 +69,7 @@ Item {
       if (end > now) due = Math.min(due, end)
       else if (end !== 0) {
         const item = {at: Math.floor(now / 60000) * 60, app: r.app,
-          title: r.title.slice(0, 256), artist: r.artist.slice(0, 256)}
+          title: Model.truncate(r.title, 256), artist: Model.truncate(r.artist, 256)}
         if (local) enqueue("append", {add: item})
         else rows = rows.concat([item]).slice(-50)
         next[key] = 0

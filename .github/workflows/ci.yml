@@ -1,14 +1,24 @@
 name: Rubato checks
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   portable:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
       - name: Policy, package and display tests
         run: node --test tests/*.test.mjs
       - name: Install the image decoder used by the artwork tests
@@ -21,25 +31,29 @@ jobs:
         run: bash -n tests/smoke.sh
   compatibility:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
           path: rubato
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: omacom/omarchy
           ref: 9623d416d69cca1d4c3429ab9a5e3a58e4eb9f17
           persist-credentials: false
           path: host
           sparse-checkout: bin
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: omacom/omarchy-plugin-marketplace
           ref: ed466ef775ba1d887ed1eeaef0a60003fc1b0e91
           persist-credentials: false
           path: marketplace
           sparse-checkout: site/assets/js
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
       - name: Validate with the pinned Omarchy tools
         run: |
           bash host/bin/omarchy-plugin-validate rubato

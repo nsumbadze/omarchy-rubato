@@ -1,9 +1,15 @@
 // Also exercised directly in Node. Keep Qt objects out of returned records.
 function clean(value) {
   if (typeof value !== "string") return ""
-  return value.slice(0, 512)
+  return truncate(value, 512)
     .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, " ")
     .replace(/\s+/g, " ").trim()
+}
+
+// Count code points so that a limit never splits an emoji. A code point is at
+// most two units, so the first slice bounds the work without losing any.
+function truncate(text, limit) {
+  return Array.from(text.slice(0, limit * 2)).slice(0, limit).join("")
 }
 
 function snapshot(players, playing, paused) {

@@ -149,7 +149,9 @@ warm and cold first frames (100/200 ms p95), explicit switching (50 ms p95)
 and 95% of animated frames inside the display interval. Compare memory
 and listener counts before and after lifecycle tests. Report regressions.
 
-## Open release gates
+## Manual checks before a release
+
+The automated tests cannot cover these. Repeat them for each release.
 
 - Check installation, update, disable, removal, shell reload and stock key
   coexistence in an actual disposable Omarchy login. Verify that settings
@@ -165,6 +167,5 @@ and listener counts before and after lifecycle tests. Report regressions.
 - Review the optional helper, cache limits and HTTPS behavior with controlled
   public endpoints. Validate all release performance targets and compare
   everyday use with the built-in controller during a working week.
-- Require a clean CI run, security review and explicit release approval before
-  tagging v1.0.0. Submit the reviewed commit to the marketplace separately
-  using category Widgets and tags bar, media and quickshell.
+- Require a clean CI run and a security review of the changes before tagging.
+  Submit the reviewed commit to the marketplace separately.

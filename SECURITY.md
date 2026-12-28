@@ -74,7 +74,8 @@ The private file is `$XDG_STATE_HOME/omarchy-rubato/history.json`, normally
 `~/.local/state/omarchy-rubato/history.json`. New directories use mode 0700
 and files use 0600. Files are unencrypted. A same-user process or a backup
 can read them. The helper caps history at 2,000 entries or 2 MiB and applies
-retention on read and append. The panel displays the latest 50 entries.
+retention on read and append. Entries dated in the future, left by a clock
+that stepped back, stay until their own date expires. The panel displays the latest 50 entries.
 A disabled plugin does not schedule cleanup.
 
 Turning recording off leaves saved records intact. Use History and privacy
@@ -82,5 +83,5 @@ to clear all data or remove the current application's records. Both also
 apply to a private file left from an earlier choice of storage. Interrupted
 writes can leave a temporary file in the same private directory. Rubato
 removes these on a later write and whenever you clear history or covers.
-For malformed data the helper fails closed. Clear the file explicitly to
-recover. There is no sync, remote export or background indexing.
+For malformed data, a mode other than 0600 or a second hard link the helper
+fails closed. Clear the file explicitly to recover. There is no sync, remote export or background indexing.

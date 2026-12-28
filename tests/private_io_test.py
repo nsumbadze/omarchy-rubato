@@ -64,10 +64,53 @@ class PrivateTest(unittest.TestCase):
         self.assertEqual(self.run_helper(operation="clear", days=1), [])
         self.assertFalse(legacy.exists())
         path.write_text("{")
+        path.chmod(0o600)
         self.run_helper(False, operation="read", days=1)
         self.assertEqual(path.read_text(), "{")
         self.run_helper(operation="clear")
         self.assertFalse(path.exists())
+
+    def test_history_file_must_be_private(self):
+        row = dict(app="sample", title="Track", artist="Artist", at=int(time.time()))
+        self.run_helper(operation="append", days=1, add=row)
+        path = self.home / "state/omarchy-rubato/history.json"
+        path.chmod(0o644)
+        self.run_helper(False, operation="read", days=1)
+        path.chmod(0o600)
+        link = path.with_name("copy.json")
+        link.hardlink_to(path)
+        self.run_helper(False, operation="append", days=1, add=row)
+        link.unlink()
+        self.assertEqual(self.run_helper(operation="read", days=1), [row])
+
+    def test_unknown_operation(self):
+        row = dict(app="sample", title="Track", artist="Artist", at=int(time.time()))
+        for operation in ("probe", "", None, ["read"]):
+            self.run_helper(False, operation=operation, days=1, add=row)
+        self.run_helper(False, days=1, add=row)
+        self.assertFalse((self.home / "state").exists())
+
+    def test_clock_step_back(self):
+        now = int(time.time())
+        rows = [dict(app="sample", title=title, artist="Artist", at=at)
+                for title, at in (("Before", now + 7200), ("After", now))]
+        for row in rows:
+            self.run_helper(operation="append", days=1, add=row)
+        path = self.home / "state/omarchy-rubato/history.json"
+        self.assertEqual(self.run_helper(operation="read", days=1), rows)
+        self.assertEqual(json.loads(path.read_text()), rows)
+        with patch.dict(os.environ, self.env), patch.object(io.time, "time", return_value=now + 86400 + 3600):
+            self.assertEqual(io.history(dict(operation="read", days=1)), rows[:1])
+        with patch.dict(os.environ, self.env), patch.object(io.time, "time", return_value=now + 86400 + 7201):
+            self.assertEqual(io.history(dict(operation="read", days=1)), [])
+
+    def test_unicode_history(self):
+        row = dict(app="sample", title="a" * 255 + "\U0001f3b5", artist="Artist", at=int(time.time()))
+        self.assertEqual(self.run_helper(operation="append", days=1, add=row), [row])
+        self.run_helper(operation="clear", days=1)
+        broken = dict(row, title="Track \ud83c", artist="\udfb5Artist")
+        self.assertEqual(self.run_helper(operation="append", days=1, add=broken),
+                         [dict(row, title="Track ", artist="Artist")])
 
     def test_network(self):
         for bad in ("http://example.org/", "https://localhost:8443/", "https://user@localhost/",
@@ -89,6 +132,15 @@ class PrivateTest(unittest.TestCase):
                 client.return_value.getresponse.return_value.status = status
                 with self.assertRaisesRegex(io.CoverError, reason):
                     io.fetch_cover("https://example.org/private")
+
+    def test_redirect_without_location(self):
+        with patch.object(io, "connect"), patch.object(io.http.client, "HTTPSConnection") as client:
+            response = client.return_value.getresponse.return_value
+            response.status = 302
+            response.headers = io.http.client.HTTPMessage()
+            with self.assertRaisesRegex(io.CoverError, "coverServer"):
+                io.fetch_cover("https://example.org/private")
+            client.return_value.request.assert_called_once()
 
     def test_connection_fallback(self):
         addresses = [(io.socket.AF_INET, io.socket.SOCK_STREAM, 6, "", (ip, 443))
@@ -173,6 +225,18 @@ class PrivateTest(unittest.TestCase):
             self.assertTrue(self.run_helper(operation="clearCovers"))
             self.assertTrue(marker.exists())
             self.assertFalse(io.thumbnails(path.parent))
+
+    def test_eviction_race(self):
+        folder = self.home / "covers"
+        folder.mkdir()
+        files = [folder / f"{i:064x}.png" for i in range(50)]
+        for i, path in enumerate(files):
+            path.write_bytes(b"old")
+            os.utime(path, (i + 1, i + 1))
+        gone = folder / ("f" * 64 + ".png")
+        with patch.object(io, "thumbnails", return_value=[gone, *files]):
+            io.evict(folder, files[0])
+        self.assertEqual(sorted(folder.iterdir()), [files[0], *files[3:]])
 
     def test_browser_artwork(self):
         import gi

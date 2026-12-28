@@ -74,6 +74,11 @@ def read_regular(path, limit, *, dir_fd=None, private=False):
         return value
 
 
+def clean(value):
+    # A lone surrogate is valid in JSON input but cannot be encoded as UTF-8.
+    return value.encode("utf-8", "ignore").decode() if isinstance(value, str) else value
+
+
 def history(request):
     path = directory("STATE") / "history.json"
     if request["operation"] == "clear":
@@ -81,7 +86,7 @@ def history(request):
         sweep(path.parent, 0)
         return []
     try:
-        data = json.loads(read_regular(path, 2 * MIB))
+        data = json.loads(read_regular(path, 2 * MIB, private=True))
     except FileNotFoundError:
         data = []
     if not isinstance(data, list):
@@ -95,7 +100,10 @@ def history(request):
     for row in reversed(data[-2000:]):
         if not isinstance(row, dict) or set(row) != {"app", "title", "artist", "at"}:
             continue
-        if type(row["at"]) is not int or not cutoff <= row["at"] <= now:
+        row = {key: clean(value) for key, value in row.items()}
+        # A row from the future only means that the clock stepped back. Keep it
+        # unchanged, so that it expires normally once the clock is right again.
+        if type(row["at"]) is not int or row["at"] < cutoff:
             continue
         if not all(isinstance(row[k], str) and len(row[k]) <= 256 for k in ("title", "artist", "app")):
             continue
@@ -183,7 +191,10 @@ def download(value, spotify_only=False):
                                headers={"Accept": "image/jpeg, image/png", "User-Agent": "Rubato/1.0"})
             response = connection.getresponse()
             if response.status in (301, 302, 303, 307, 308):
-                value = urljoin(value, response.headers["Location"])
+                location = response.headers.get("Location")
+                if not location:
+                    raise CoverError("coverServer")
+                value = urljoin(value, location)
                 continue
             if response.status != 200:
                 raise CoverError({403: "coverDenied", 404: "coverNotFound", 429: "coverRateLimit"}
@@ -281,6 +292,22 @@ def clear_covers():
     return True
 
 
+def evict(folder, newest):
+    files = []
+    for path in thumbnails(folder):
+        try:
+            files.append((path, path.lstat()))
+        except FileNotFoundError:
+            # Another helper can delete covers at the same time.
+            continue
+    files.sort(key=lambda f: (f[0] == newest, f[1].st_mtime_ns), reverse=True)
+    used = 0
+    for i, (path, info) in enumerate(files):
+        used += info.st_size
+        if i >= 48 or used > 32 * MIB:
+            path.unlink(missing_ok=True)
+
+
 def cached_cover(folder, key):
     # The source key locates a candidate. Check the sanitized bytes independently.
     for path in thumbnails(folder):
@@ -355,12 +382,7 @@ def cover(request):
         raise CoverError("coverFormat") from error
     path = folder / (key + "-" + hashlib.sha256(png).hexdigest() + ".png")
     atomic(path, png)
-    used = 0
-    files = sorted(thumbnails(folder), key=lambda f: (f == path, f.lstat().st_mtime_ns), reverse=True)
-    for i, f in enumerate(files):
-        used += f.lstat().st_size
-        if i >= 48 or used > 32 * MIB:
-            f.unlink(missing_ok=True)
+    evict(folder, path)
     return path.as_uri()
 
 
@@ -381,8 +403,10 @@ if __name__ == "__main__":
                 result = {"error": error.args[0] if isinstance(error, CoverError) else "storageError"}
         elif request["operation"] == "clearCovers":
             result = clear_covers()
-        else:
+        elif request["operation"] in ("read", "append", "remove", "clear"):
             result = history(request)
+        else:
+            raise ValueError()
         print(json.dumps(result, ensure_ascii=False))
     except Exception:
         sys.exit(1)
