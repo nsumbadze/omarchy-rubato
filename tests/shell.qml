@@ -682,6 +682,18 @@ ShellRoot {
     check(settings.read("mode", "bar") === "full" && !service.prefs.bar.compactBar, "choosing a size replaces it")
     service.update("bar", "maxWidth", 480)
     check(settings.widths.includes(settings.read("maxWidth", "bar")), "only offer widths that fit the display")
+    service.panelOwner = first
+    const wideLimits = settings.charLimits
+    check(wideLimits.length > 1 && wideLimits.every(v => v < first.titleChars) && !wideLimits.includes(100),
+      "only offer character limits that fit the title")
+    service.update("bar", "maxChars", 100)
+    check(settings.read("maxChars", "bar") === 0, "an oversized limit shows as none")
+    service.update("bar", "maxChars", 10)
+    check(settings.read("maxChars", "bar") === 10, "a fitting limit is kept")
+    service.update("bar", "maxChars", 0)
+    service.update("bar", "maxWidth", 160)
+    check(settings.charLimits.length < wideLimits.length, "a narrower widget offers fewer limits")
+    service.panelOwner = null
     service.update("bar", "maxWidth", 180)
     settings.change("mode", "adaptive", "bar")
     settings.page = "appearance"
