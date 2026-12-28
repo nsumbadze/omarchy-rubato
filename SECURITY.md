@@ -82,5 +82,5 @@ to clear all data or remove the current application's records. Both also
 apply to a private file left from an earlier choice of storage. Interrupted
 writes can leave a temporary file in the same private directory. Rubato
 removes these on a later write and whenever you clear history or covers.
-For malformed data the helper fails closed. Clear the file explicitly to
-recover. There is no sync, remote export or background indexing.
+For malformed data, a mode other than 0600 or a second hard link the helper
+fails closed. Clear the file explicitly to recover. There is no sync, remote export or background indexing.

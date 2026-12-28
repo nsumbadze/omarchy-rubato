@@ -86,7 +86,7 @@ def history(request):
         sweep(path.parent, 0)
         return []
     try:
-        data = json.loads(read_regular(path, 2 * MIB))
+        data = json.loads(read_regular(path, 2 * MIB, private=True))
     except FileNotFoundError:
         data = []
     if not isinstance(data, list):

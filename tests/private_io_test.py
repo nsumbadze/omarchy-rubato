@@ -64,10 +64,24 @@ class PrivateTest(unittest.TestCase):
         self.assertEqual(self.run_helper(operation="clear", days=1), [])
         self.assertFalse(legacy.exists())
         path.write_text("{")
+        path.chmod(0o600)
         self.run_helper(False, operation="read", days=1)
         self.assertEqual(path.read_text(), "{")
         self.run_helper(operation="clear")
         self.assertFalse(path.exists())
+
+    def test_history_file_must_be_private(self):
+        row = dict(app="sample", title="Track", artist="Artist", at=int(time.time()))
+        self.run_helper(operation="append", days=1, add=row)
+        path = self.home / "state/omarchy-rubato/history.json"
+        path.chmod(0o644)
+        self.run_helper(False, operation="read", days=1)
+        path.chmod(0o600)
+        link = path.with_name("copy.json")
+        link.hardlink_to(path)
+        self.run_helper(False, operation="append", days=1, add=row)
+        link.unlink()
+        self.assertEqual(self.run_helper(operation="read", days=1), [row])
 
     def test_unicode_history(self):
         row = dict(app="sample", title="a" * 255 + "\U0001f3b5", artist="Artist", at=int(time.time()))
