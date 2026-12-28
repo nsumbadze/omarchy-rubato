@@ -212,6 +212,18 @@ class PrivateTest(unittest.TestCase):
             self.assertTrue(marker.exists())
             self.assertFalse(io.thumbnails(path.parent))
 
+    def test_eviction_race(self):
+        folder = self.home / "covers"
+        folder.mkdir()
+        files = [folder / f"{i:064x}.png" for i in range(50)]
+        for i, path in enumerate(files):
+            path.write_bytes(b"old")
+            os.utime(path, (i + 1, i + 1))
+        gone = folder / ("f" * 64 + ".png")
+        with patch.object(io, "thumbnails", return_value=[gone, *files]):
+            io.evict(folder, files[0])
+        self.assertEqual(sorted(folder.iterdir()), [files[0], *files[3:]])
+
     def test_browser_artwork(self):
         import gi
         gi.require_version("GdkPixbuf", "2.0")

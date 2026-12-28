@@ -290,6 +290,22 @@ def clear_covers():
     return True
 
 
+def evict(folder, newest):
+    files = []
+    for path in thumbnails(folder):
+        try:
+            files.append((path, path.lstat()))
+        except FileNotFoundError:
+            # Another helper can delete covers at the same time.
+            continue
+    files.sort(key=lambda f: (f[0] == newest, f[1].st_mtime_ns), reverse=True)
+    used = 0
+    for i, (path, info) in enumerate(files):
+        used += info.st_size
+        if i >= 48 or used > 32 * MIB:
+            path.unlink(missing_ok=True)
+
+
 def cached_cover(folder, key):
     # The source key locates a candidate. Check the sanitized bytes independently.
     for path in thumbnails(folder):
@@ -364,12 +380,7 @@ def cover(request):
         raise CoverError("coverFormat") from error
     path = folder / (key + "-" + hashlib.sha256(png).hexdigest() + ".png")
     atomic(path, png)
-    used = 0
-    files = sorted(thumbnails(folder), key=lambda f: (f == path, f.lstat().st_mtime_ns), reverse=True)
-    for i, f in enumerate(files):
-        used += f.lstat().st_size
-        if i >= 48 or used > 32 * MIB:
-            f.unlink(missing_ok=True)
+    evict(folder, path)
     return path.as_uri()
 
 
