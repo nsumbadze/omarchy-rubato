@@ -149,7 +149,8 @@ Open **…** and pick a page. Changes apply immediately.
   the cover and buttons. Under **Bar text**, choose the title, artist or both
   for non-browser players. Browsers keep the page or video title. Align the
   contents left, right or center, or choose **Fit content** to shrink the widget
-  for short tracks. Set a character limit, adjust **Title opacity** or turn off
+  for short tracks. Set a character limit (only lengths that fit
+  the current width are offered), adjust **Title opacity** or turn off
   **Bold title**. The full label stays available on hover. One display can
   have its own layout. The widget never takes more than a seventh of the
   display, and vertical bars use an icon unless you choose **Cover only**.

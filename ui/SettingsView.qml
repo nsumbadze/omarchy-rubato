@@ -93,7 +93,7 @@ Column {
         {title: t("barText"), note: t("barTextHint"), rows: [
           ["bar","trackFormat",["trackTitle","artistTitle","artistOnly"]],
           ["bar","textAlign",["center","left","right","fitContent"]],
-          ["bar","maxChars",[0,10,15,20,25,30,35,40,50,60,80,100]],
+          ["bar","maxChars"],
           ["bar","textOpacity",[100,85,70,55,40]], ["bar","boldTitle"]]},
         {title: t("mouse"), note: t("mouseHint"), rows: [["bar","primaryAction",["auto","playPause","panel"]], ["bar","middleAction",["mute","next"]],
           ["bar","wheelAction",["track","volume","none"]]]}]
@@ -120,6 +120,13 @@ Column {
     const last = all.findIndex(v => Style.space(v) >= limit)
     return last < 0 ? all : all.slice(0,last+1)
   }
+  // A limit longer than the title's room would never cut anything. Leave one
+  // character for the ellipsis. Bound per row, so a new width does not rebuild
+  // the page.
+  readonly property var charLimits: {
+    const room = service.panelOwner?.titleChars ?? 101
+    return [0,10,15,20,25,30,35,40,50,60,80,100].filter(v => v < room)
+  }
   function title(group, key) {
     if (key === "screen") return t("screen").replace("%1", () => screenName)
     if (key === "mode") return t(group === "bar" ? "barMode" : "interruptionMode")
@@ -136,6 +143,8 @@ Column {
       // Earlier versions had a separate compact switch that overrode the size.
       return prefs.bar.compactBar && layout.mode !== "icon" ? "compact" : layout.mode
     }
+    // A saved limit that no longer fits has no effect, so show it as none.
+    if (key === "maxChars" && prefs.bar.maxChars >= (service.panelOwner?.titleChars ?? 101)) return 0
     return prefs[group]?.[key]
   }
   // A setting that has no effect yet stays visible, but cannot be changed.
@@ -476,7 +485,7 @@ Column {
               enabled: !root.prefs.future && root.applies(key)
               title: root.title(group,key)
               value: root.read(key,group)
-              choices: modelData[2] || []
+              choices: key === "maxChars" ? root.charLimits : modelData[2] || []
               format: v => root.display(key,v)
               onEdited: next => root.change(key,next,group)
             }

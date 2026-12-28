@@ -41,6 +41,9 @@ Ui.BarWidget {
   readonly property var coverItem: cover
   readonly property alias markItem: discMark
   readonly property alias labelItem: label
+  // About how many characters the title has room for, for the settings page.
+  readonly property int titleChars: Math.floor(label.available / Math.max(1, titleMetrics.averageCharacterWidth))
+  FontMetrics { id: titleMetrics; font: label.font }
   readonly property alias playItem: transport.playItem
   readonly property alias panel: popup.item
   property bool popoutSwitchClosing: false
